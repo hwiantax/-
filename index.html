@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>종합소득세 신고대리 수수료 계산기 | 세무회계 휘안</title>
+    <meta name="description" content="세무회계 휘안의 2026년 종합소득세 신고대리 수수료 계산기. 소득유형, 신고방식(단순경비율/간편장부/복식부기), 수입금액에 따른 수수료를 자동으로 계산합니다.">
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="page-wrapper">
+
+        <!-- 헤더 -->
+        <header class="site-header">
+            <div class="header-inner">
+                <div class="brand">
+                    <img src="hwian_logo.png" alt="세무회계 휘안" class="header-logo">
+                </div>
+                <div class="header-badge no-print">
+                    <span class="badge-dot"></span>
+                    2026년 신고 기준
+                </div>
+                <div class="header-actions no-print">
+                    <button class="print-btn" onclick="window.print()">🖨 PDF 저장</button>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+
+            <!-- 히어로 타이틀 -->
+            <section class="hero-section">
+                <h1 class="hero-title">종합소득세 신고대리<br><span class="hero-highlight">수수료 계산기</span></h1>
+                <p class="hero-desc">소득 유형과 신고 방식을 선택하시면 예상 수수료를 즉시 안내해드립니다.<br>모든 금액은 <strong>VAT(10%) 별도</strong> 기준이며, 상담 후 확정됩니다.</p>
+            </section>
+
+            <div class="calculator-layout">
+
+                <!-- 입력 패널 -->
+                <div class="input-panel">
+
+                    <!-- STEP 1: 소득 유형 -->
+                    <div class="step-card" id="step-income-type">
+                        <div class="step-header">
+                            <span class="step-num">01</span>
+                            <div>
+                                <h2 class="step-title">소득 유형 선택</h2>
+                                <p class="step-hint">해당하는 소득 유형을 모두 선택하세요 (복수 선택 가능)</p>
+                            </div>
+                        </div>
+                        <div class="income-type-grid">
+                            <label class="income-type-card" data-type="employment">
+                                <input type="checkbox" name="incomeType" value="employment">
+                                <div class="itc-inner">
+                                    <div class="itc-icon">👤</div>
+                                    <span class="itc-name">근로소득</span>
+                                    <span class="itc-desc">직장인, 연말정산 후 추가신고</span>
+                                </div>
+                            </label>
+                            <label class="income-type-card" data-type="business">
+                                <input type="checkbox" name="incomeType" value="business" checked>
+                                <div class="itc-inner">
+                                    <div class="itc-icon">💼</div>
+                                    <span class="itc-name">사업소득</span>
+                                    <span class="itc-desc">자영업, 프리랜서, 1인사업자</span>
+                                </div>
+                            </label>
+                            <label class="income-type-card" data-type="rent">
+                                <input type="checkbox" name="incomeType" value="rent">
+                                <div class="itc-inner">
+                                    <div class="itc-icon">🏠</div>
+                                    <span class="itc-name">임대소득</span>
+                                    <span class="itc-desc">부동산 임대, 상가·주택</span>
+                                </div>
+                            </label>
+                            <label class="income-type-card" data-type="finance">
+                                <input type="checkbox" name="incomeType" value="finance">
+                                <div class="itc-inner">
+                                    <div class="itc-icon">📈</div>
+                                    <span class="itc-name">금융소득</span>
+                                    <span class="itc-desc">이자·배당 2천만원 초과</span>
+                                </div>
+                            </label>
+                            <label class="income-type-card" data-type="pension">
+                                <input type="checkbox" name="incomeType" value="pension">
+                                <div class="itc-inner">
+                                    <div class="itc-icon">🏦</div>
+                                    <span class="itc-name">연금소득</span>
+                                    <span class="itc-desc">공적·사적 연금, 퇴직연금</span>
+                                </div>
+                            </label>
+                            <label class="income-type-card" data-type="etc">
+                                <input type="checkbox" name="incomeType" value="etc">
+                                <div class="itc-inner">
+                                    <div class="itc-icon">📋</div>
+                                    <span class="itc-name">기타소득</span>
+                                    <span class="itc-desc">강의료, 원고료, 상금 등</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- STEP 2: 신고 방식 -->
+                    <div class="step-card" id="step-method">
+                        <div class="step-header">
+                            <span class="step-num">02</span>
+                            <div>
+                                <h2 class="step-title">신고 방식 선택</h2>
+                                <p class="step-hint">수입금액 규모와 장부기장 여부에 따라 선택하세요</p>
+                            </div>
+                        </div>
+                        <div class="method-cards">
+                            <label class="method-card" data-method="simple_target">
+                                <input type="radio" name="method" value="simple_target" id="m1">
+                                <div class="mc-inner">
+                                    <div class="mc-badge mc-badge--green">추계</div>
+                                    <span class="mc-name">단순경비율</span>
+                                    <span class="mc-desc">(적용 대상)</span>
+                                    <ul class="mc-features">
+                                        <li>직전년 수입 2,400만(서비스업) 또는 3,600만(도소매) 미만</li>
+                                        <li>신규사업자 첫해</li>
+                                    </ul>
+                                    <div class="mc-price-hint">가장 간단 · 저렴</div>
+                                </div>
+                            </label>
+                            <label class="method-card" data-method="simple_nontarget">
+                                <input type="radio" name="method" value="simple_nontarget" id="m2" checked>
+                                <div class="mc-inner">
+                                    <div class="mc-badge mc-badge--blue">추계</div>
+                                    <span class="mc-name">단순경비율</span>
+                                    <span class="mc-desc">(적용 대상 제외)</span>
+                                    <ul class="mc-features">
+                                        <li>기준경비율 대상 아닌 경우</li>
+                                        <li>전문직 외 소규모 사업자</li>
+                                    </ul>
+                                    <div class="mc-price-hint">기준보다 저렴</div>
+                                </div>
+                            </label>
+                            <label class="method-card" data-method="standard_rate">
+                                <input type="radio" name="method" value="standard_rate" id="m3">
+                                <div class="mc-inner">
+                                    <div class="mc-badge mc-badge--orange">추계</div>
+                                    <span class="mc-name">기준경비율</span>
+                                    <span class="mc-desc">(추계신고)</span>
+                                    <ul class="mc-features">
+                                        <li>장부 없이 추계로 신고</li>
+                                        <li>소규모 기준 초과 사업자</li>
+                                    </ul>
+                                    <div class="mc-price-hint">중간 수준</div>
+                                </div>
+                            </label>
+                            <label class="method-card" data-method="simple_bookkeeping">
+                                <input type="radio" name="method" value="simple_bookkeeping" id="m4">
+                                <div class="mc-inner">
+                                    <div class="mc-badge mc-badge--purple">장부</div>
+                                    <span class="mc-name">간편장부</span>
+                                    <span class="mc-desc">(기장의무자)</span>
+                                    <ul class="mc-features">
+                                        <li>복식부기 의무 없는 사업자</li>
+                                        <li>수입금액 일정 기준 미만</li>
+                                    </ul>
+                                    <div class="mc-price-hint">장부 기반 산출</div>
+                                </div>
+                            </label>
+                            <label class="method-card" data-method="double_bookkeeping">
+                                <input type="radio" name="method" value="double_bookkeeping" id="m5">
+                                <div class="mc-inner">
+                                    <div class="mc-badge mc-badge--red">장부</div>
+                                    <span class="mc-name">복식부기</span>
+                                    <span class="mc-desc">(의무 · 임의)</span>
+                                    <ul class="mc-features">
+                                        <li>복식부기의무자 (전문직 포함)</li>
+                                        <li>법인전환 예정·외부조정 대상</li>
+                                    </ul>
+                                    <div class="mc-price-hint">세무조정 포함</div>
+                                </div>
+                            </label>
+                            <label class="method-card" data-method="sincerity_confirm">
+                                <input type="radio" name="method" value="sincerity_confirm" id="m6">
+                                <div class="mc-inner">
+                                    <div class="mc-badge mc-badge--gold">확인</div>
+                                    <span class="mc-name">성실신고</span>
+                                    <span class="mc-desc">확인 대상자</span>
+                                    <ul class="mc-features">
+                                        <li>업종별 일정 수입금액 이상</li>
+                                        <li>세무사 확인서 필수 첨부</li>
+                                    </ul>
+                                    <div class="mc-price-hint">가장 높은 수수료</div>
+                                </div>
+                            </label>
+                        </div>
+                        <div class="method-guide-box" id="method-guide">
+                            <span class="mg-icon">ℹ️</span>
+                            <span id="method-guide-text">단순경비율(미대상)은 기준경비율 적용 대상이 아닌 소규모 사업자가 주계산 방식을 사용하는 경우입니다.</span>
+                        </div>
+                    </div>
+
+                    <!-- STEP 3: 수입금액 -->
+                    <div class="step-card" id="step-revenue">
+                        <div class="step-header">
+                            <span class="step-num">03</span>
+                            <div>
+                                <h2 class="step-title">주요 소득 수입금액 (연간)</h2>
+                                <p class="step-hint">사업소득 또는 임대소득의 직전연도 총 수입금액을 입력하세요</p>
+                            </div>
+                        </div>
+                        <div class="revenue-input-area">
+                            <div class="revenue-input-wrapper">
+                                <input type="text" id="revenueInput" class="revenue-input" placeholder="0" inputmode="numeric" autocomplete="off">
+                                <span class="revenue-unit">원</span>
+                            </div>
+                            <div class="revenue-display" id="revenueDisplay">— 금액을 입력하세요 —</div>
+                        </div>
+                        <div class="quick-amounts">
+                            <span class="qa-label">빠른 선택</span>
+                            <button type="button" class="qa-btn" onclick="setRevenue(20000000)">2,000만원</button>
+                            <button type="button" class="qa-btn" onclick="setRevenue(50000000)">5,000만원</button>
+                            <button type="button" class="qa-btn" onclick="setRevenue(100000000)">1억원</button>
+                            <button type="button" class="qa-btn" onclick="setRevenue(300000000)">3억원</button>
+                            <button type="button" class="qa-btn" onclick="setRevenue(500000000)">5억원</button>
+                        </div>
+                        <!-- 구간 진행 바 -->
+                        <div class="revenue-bracket-bar">
+                            <div class="rbb-track">
+                                <div class="rbb-fill" id="rbb-fill"></div>
+                                <div class="rbb-pointer" id="rbb-pointer"></div>
+                            </div>
+                            <div class="rbb-labels">
+                                <span>0</span>
+                                <span>2천만</span>
+                                <span>5천만</span>
+                                <span>1억</span>
+                                <span>3억</span>
+                                <span>5억+</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- STEP 4: 추가 서비스 -->
+                    <div class="step-card" id="step-extra">
+                        <div class="step-header">
+                            <span class="step-num">04</span>
+                            <div>
+                                <h2 class="step-title">추가 서비스</h2>
+                                <p class="step-hint">해당하는 추가 항목을 선택하세요</p>
+                            </div>
+                        </div>
+                        <div class="extra-services-grid">
+                            <label class="extra-service-item">
+                                <input type="checkbox" name="extra" value="multi_income" data-fee="30000">
+                                <div class="esi-inner">
+                                    <span class="esi-name">복수소득 합산</span>
+                                    <span class="esi-fee">+30,000원/건</span>
+                                </div>
+                            </label>
+                            <label class="extra-service-item">
+                                <input type="checkbox" name="extra" value="rectification" data-fee="100000">
+                                <div class="esi-inner">
+                                    <span class="esi-name">경정청구 신고</span>
+                                    <span class="esi-fee">+100,000원~</span>
+                                </div>
+                            </label>
+                            <label class="extra-service-item">
+                                <input type="checkbox" name="extra" value="overseas_account" data-fee="50000">
+                                <div class="esi-inner">
+                                    <span class="esi-name">해외금융계좌 신고</span>
+                                    <span class="esi-fee">+50,000원~</span>
+                                </div>
+                            </label>
+                            <label class="extra-service-item">
+                                <input type="checkbox" name="extra" value="urgent" data-fee="30000">
+                                <div class="esi-inner">
+                                    <span class="esi-name">긴급신고 (3일 이내)</span>
+                                    <span class="esi-fee">+30,000원</span>
+                                </div>
+                            </label>
+                            <label class="extra-service-item">
+                                <input type="checkbox" name="extra" value="penalty_reduction" data-fee="150000">
+                                <div class="esi-inner">
+                                    <span class="esi-name">가산세 감면·불복 보조</span>
+                                    <span class="esi-fee">+150,000원~</span>
+                                </div>
+                            </label>
+                            <label class="extra-service-item">
+                                <input type="checkbox" name="extra" value="data_collection" data-fee="50000">
+                                <div class="esi-inner">
+                                    <span class="esi-name">자료 수집·정리 대행</span>
+                                    <span class="esi-fee">+50,000원~</span>
+                                </div>
+                            </label>
+                            <label class="extra-service-item">
+                                <input type="checkbox" name="extra" value="rent_extra" data-fee="30000">
+                                <div class="esi-inner">
+                                    <span class="esi-name">임대 물건 추가 (2건~)</span>
+                                    <span class="esi-fee">+30,000원/건</span>
+                                </div>
+                            </label>
+                            <label class="extra-service-item">
+                                <input type="checkbox" name="extra" value="copy_issue" data-fee="10000">
+                                <div class="esi-inner">
+                                    <span class="esi-name">신고서 사본·확인서 발급</span>
+                                    <span class="esi-fee">+10,000원/건</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                </div> <!-- /input-panel -->
+
+                <!-- 결과 패널 (Sticky) -->
+                <aside class="result-panel">
+                    <div class="result-card">
+                        <div class="rc-header">
+                            <h3 class="rc-title">예상 수수료</h3>
+                            <div class="rc-tag" id="rc-tag">사업소득 · 단순경비율(미대상)</div>
+                        </div>
+
+                        <div class="fee-breakdown">
+                            <div class="fb-row">
+                                <span class="fb-label">기본 수수료</span>
+                                <span class="fb-value" id="r-base">70,000원</span>
+                            </div>
+                            <div class="fb-row">
+                                <span class="fb-label">수입금액 구간 가산액</span>
+                                <span class="fb-value" id="r-bracket">0원</span>
+                            </div>
+                            <div class="fb-row">
+                                <span class="fb-label">추가 서비스</span>
+                                <span class="fb-value" id="r-extra">0원</span>
+                            </div>
+                        </div>
+
+                        <div class="fb-divider"></div>
+
+                        <div class="fb-row fb-row--sub">
+                            <span class="fb-label">소계 (VAT 별도)</span>
+                            <span class="fb-value" id="r-subtotal">70,000원</span>
+                        </div>
+                        <div class="fb-row fb-row--sub">
+                            <span class="fb-label">부가세 (VAT 10%)</span>
+                            <span class="fb-value" id="r-vat">7,000원</span>
+                        </div>
+
+                        <div class="total-box">
+                            <span class="total-label">최종 청구금액<br><small>(VAT 포함)</small></span>
+                            <span class="total-amount" id="r-total">77,000원</span>
+                        </div>
+
+                        <div class="method-summary-box" id="method-summary-box">
+                            <div class="msb-title">📌 적용 기준 안내</div>
+                            <div class="msb-content" id="msb-content">단순경비율(대상 아닌 경우): 기준경비율 적용 대상이 아닌 소규모 사업자를 위한 추계 신고 방식입니다.</div>
+                        </div>
+
+                        <p class="result-disclaimer">
+                            ※ 상기 금액은 참고용 예상 수수료이며, 실제 업무 난이도 및 제출 자료에 따라 달라질 수 있습니다. 정확한 견적은 상담 후 안내드립니다.
+                        </p>
+
+                        <a href="tel:010-3070-7330" class="cta-btn cta-btn--call">
+                            📞 전화 상담하기
+                        </a>
+                        <a href="https://pf.kakao.com/_arAkn/" class="cta-btn cta-btn--kakao" target="_blank">
+                            💬 카카오톡 상담
+                        </a>
+                    </div>
+
+                    <!-- 수수료 기준표 요약 -->
+                    <div class="fee-table-card">
+                        <h3 class="ftc-title">📊 수수료 기준표 요약</h3>
+                        <p class="ftc-desc">수입금액 구간별 예상 범위 (VAT 별도, 사업소득 기준)</p>
+                        <table class="fee-ref-table">
+                            <thead>
+                                <tr>
+                                    <th>수입금액</th>
+                                    <th>단순·기준</th>
+                                    <th>간편장부</th>
+                                    <th>복식부기</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>2천만↓</td>
+                                    <td>7~10만</td>
+                                    <td>15~20만</td>
+                                    <td>20~30만</td>
+                                </tr>
+                                <tr>
+                                    <td>2천~5천만</td>
+                                    <td>10~15만</td>
+                                    <td>20~30만</td>
+                                    <td>30~50만</td>
+                                </tr>
+                                <tr>
+                                    <td>5천만~1억</td>
+                                    <td>15~20만</td>
+                                    <td>30~50만</td>
+                                    <td>50~80만</td>
+                                </tr>
+                                <tr>
+                                    <td>1억~3억</td>
+                                    <td>20~30만</td>
+                                    <td>50~80만</td>
+                                    <td>80~150만</td>
+                                </tr>
+                                <tr>
+                                    <td>3억~5억</td>
+                                    <td class="td-nego">협의</td>
+                                    <td>80~120만</td>
+                                    <td>150~250만</td>
+                                </tr>
+                                <tr>
+                                    <td>5억 초과</td>
+                                    <td class="td-nego">협의</td>
+                                    <td class="td-nego">협의</td>
+                                    <td class="td-nego">협의</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p class="ftc-note">* 성실신고확인 대상자는 별도 수수료 발생 (30~250만원 추가)</p>
+                    </div>
+                </aside>
+
+            </div> <!-- /calculator-layout -->
+
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-inner">
+                <div class="footer-brand">
+                    <img src="hwian_logo.png" alt="세무회계 휘안" class="footer-logo">
+                </div>
+                <p class="footer-note">본 수수료 계산기는 참고용이며, 실제 수수료는 상담 후 확정됩니다. | 모든 금액 VAT 별도 | 2026년 기준</p>
+            </div>
+        </footer>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
